@@ -1,0 +1,24 @@
+{
+  "data_end": "2026-03-31",
+  "data_start": "2026-03-01",
+  "dropped": {
+    "bad_time": 2,
+    "exact_duplicate": 1,
+    "future_time": 1,
+    "missing_player_id": 2,
+    "unknown_event_type": 1
+  },
+  "flagged": {
+    "duration_flag": 3,
+    "naive_timezone_assumed": 2,
+    "outcome_remapped": 1
+  },
+  "invalid_denominator": 17,
+  "invalid_events": 9,
+  "optional_fields": {
+    "duration_s": {"coverage": 1.0, "kept": true},
+    "outcome": {"coverage": 1.0, "kept": true}
+  },
+  "rows_in": 18,
+  "rows_kept": 11
+}

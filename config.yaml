@@ -1,0 +1,44 @@
+# Single configuration file read by every step. Unknown keys stop the run.
+# Thresholds are pre-registered: do not change them after looking at data.
+
+windows:
+  activity_days: 28        # look-back that defines an active player
+  horizon_days: 14         # churn horizon
+  feature_days: [7, 14, 28]
+
+cutoffs:
+  cadence_days: 7
+
+seeds: [0, 1, 2, 3, 4]
+
+gate:
+  min_active_players: 5000     # per cutoff
+  min_cutoffs: 10
+  churn_rate_range: [0.05, 0.80]
+  max_invalid_event_share: 0.05
+
+# true = use the labeled simulator (all outputs marked "simulated").
+# Set to false and uncomment the real-data block below to run on a raw sample.
+simulate: true
+
+ingest:
+  naive_timezone: UTC
+  allowed_event_types: [match, session]
+  max_duration_s: 86400        # 24 hours, fixed before looking at any data
+  optional_field_min_coverage: 0.95
+  # Real-data block (required when simulate is false):
+  # input_path: data/raw/events.csv
+  # format: csv                  # csv or parquet
+  # data_end_date: 2026-09-30    # last day of the data, inclusive (UTC)
+
+simulator:
+  players: 15000                # enough that every cutoff has 5000+ active players
+  days: 120
+  start_date: 2026-01-01
+  target_churn_rate: 0.30
+
+paths:
+  work_dir: data/work
+  reports_dir: reports
+  data_record: DATA.md
+  simulated_dir: data/simulated

@@ -1,0 +1,107 @@
+{
+  "checks": [
+    {
+      "limit": 5000,
+      "measured": 6211,
+      "name": "active_players_per_cutoff",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "limit": 10,
+      "measured": 12,
+      "name": "weekly_cutoffs",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "limit": [
+        0.05,
+        0.8
+      ],
+      "measured": 0.300003,
+      "name": "churn_rate",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "limit": 0.05,
+      "measured": 0.0,
+      "name": "invalid_event_share",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "limit": "complete",
+      "measured": "n/a",
+      "name": "licence_recorded",
+      "reason": "not applicable: simulated data",
+      "status": "PASS"
+    }
+  ],
+  "cutoffs": [
+    {
+      "active_players": 7375,
+      "churned": 1539,
+      "cutoff": "2026-01-29"
+    },
+    {
+      "active_players": 9310,
+      "churned": 2235,
+      "cutoff": "2026-02-05"
+    },
+    {
+      "active_players": 10961,
+      "churned": 2834,
+      "cutoff": "2026-02-12"
+    },
+    {
+      "active_players": 12303,
+      "churned": 3320,
+      "cutoff": "2026-02-19"
+    },
+    {
+      "active_players": 11988,
+      "churned": 3638,
+      "cutoff": "2026-02-26"
+    },
+    {
+      "active_players": 11231,
+      "churned": 3657,
+      "cutoff": "2026-03-05"
+    },
+    {
+      "active_players": 10335,
+      "churned": 3492,
+      "cutoff": "2026-03-12"
+    },
+    {
+      "active_players": 9380,
+      "churned": 3199,
+      "cutoff": "2026-03-19"
+    },
+    {
+      "active_players": 8438,
+      "churned": 2825,
+      "cutoff": "2026-03-26"
+    },
+    {
+      "active_players": 7625,
+      "churned": 2557,
+      "cutoff": "2026-04-02"
+    },
+    {
+      "active_players": 6882,
+      "churned": 2286,
+      "cutoff": "2026-04-09"
+    },
+    {
+      "active_players": 6211,
+      "churned": 2030,
+      "cutoff": "2026-04-16"
+    }
+  ],
+  "data_origin": "simulated",
+  "overall": "pass",
+  "simulate_override": false
+}

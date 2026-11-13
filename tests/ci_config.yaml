@@ -1,0 +1,17 @@
+# Small simulated run used by tests and the CI smoke run. Outputs go to the git-ignored .ci_out/.
+simulate: true
+
+gate:
+  min_active_players: 50
+
+simulator:
+  players: 400
+  days: 120
+  start_date: 2026-01-01
+  target_churn_rate: 0.30
+
+paths:
+  work_dir: .ci_out/work
+  reports_dir: .ci_out/reports
+  data_record: DATA.md
+  simulated_dir: .ci_out/simulated

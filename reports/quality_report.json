@@ -1,0 +1,34 @@
+{
+  "balance_ok": true,
+  "data_end": "2026-04-30",
+  "data_hash": "e9e2b00a01d48f75fffbece79c966e481d5198cb93290fc828ed6bdd94af573f",
+  "data_origin": "simulated",
+  "data_start": "2026-01-01",
+  "dropped": {
+    "bad_time": 0,
+    "exact_duplicate": 0,
+    "future_time": 0,
+    "missing_player_id": 0,
+    "unknown_event_type": 0
+  },
+  "flagged": {
+    "duration_flag": 0,
+    "naive_timezone_assumed": 0,
+    "outcome_remapped": 0
+  },
+  "invalid_denominator": 295040,
+  "invalid_events": 0,
+  "invalid_share": 0.0,
+  "optional_fields": {
+    "duration_s": {
+      "coverage": 1.0,
+      "kept": true
+    },
+    "outcome": {
+      "coverage": 1.0,
+      "kept": true
+    }
+  },
+  "rows_in": 295040,
+  "rows_kept": 295040
+}

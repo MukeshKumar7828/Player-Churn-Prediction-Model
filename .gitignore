@@ -1,0 +1,25 @@
+# Raw and derived data never go in Git (constitution Principle VI)
+data/*
+!data/README.md
+.ci_out/
+
+# Secrets
+.env
+.env.*
+.salt
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

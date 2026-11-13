@@ -1,0 +1,19 @@
+player_id,event_time,event_type,duration_s,outcome,email,chat
+RAWID-1,2026-03-01T10:00:00Z,match,600,win,a@x.com,hello
+RAWID-1,2026-03-01T10:00:00Z,match,600,win,a@x.com,hello
+RAWID-2,2026-03-01T12:00:00+02:00,session,300,loss,b@x.com,gg
+RAWID-2,2026-03-01T10:00:00Z,session,300,loss,b@x.com,gg
+,2026-03-02T10:00:00Z,match,100,win,c@x.com,yo
+RAWID-3,2026-03-02T10:00:00Z,match,100,win,d@x.com,hi
+   ,2026-03-02T11:00:00Z,match,100,win,e@x.com,hey
+RAWID-4,not-a-time,match,100,win,f@x.com,x
+RAWID-4,,match,100,win,f@x.com,x
+RAWID-5,2026-04-01T00:00:00Z,match,100,win,g@x.com,x
+RAWID-5,2026-03-31T23:59:59Z,match,100,win,g@x.com,x
+RAWID-6,2026-03-03T10:00:00Z,tournament,100,win,h@x.com,x
+RAWID-7,2026-03-03T10:00:00Z,match,-5,win,i@x.com,x
+RAWID-7,2026-03-03T11:00:00Z,match,999999,win,i@x.com,x
+RAWID-8,2026-03-04T10:00:00,match,100,draw,j@x.com,x
+RAWID-8,2026-03-04T11:00:00,session,abc,win,j@x.com,x
+RAWID-9,2026-03-05T09:00:00Z,match,100,win,k@x.com,x
+RAWID-9,2026-03-05T08:00:00Z,match,100,win,k@x.com,x
