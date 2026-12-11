@@ -108,3 +108,59 @@ def test_shipped_config_yaml_is_valid():
     root = Path(__file__).resolve().parent.parent
     assert load_config(root / "config.yaml").simulate is True
     assert load_config(root / "tests" / "ci_config.yaml").simulate is True
+
+
+# ---- feature 002: bootstrap, leakage and feature windows ---------------------------------------
+
+ENTRY = {"feature": "gap_max_28d", "reason": "checked by hand", "reviewed": "2026-11-30"}
+
+
+def test_feature_002_defaults():
+    s = settings_from_dict(REAL)
+    assert s.bootstrap.resamples == 1000
+    assert s.leakage.suspicious_auc == 0.95
+    assert s.leakage.shuffles == 50
+    assert s.leakage.reviewed_features == ()
+
+
+def test_allow_list_entry_accepted():
+    s = settings_from_dict({**REAL, "leakage": {"reviewed_features": [ENTRY]}})
+    (entry,) = s.leakage.reviewed_features
+    assert entry.feature == "gap_max_28d"
+    assert entry.reason == "checked by hand"
+    assert entry.reviewed.isoformat() == "2026-11-30"
+
+
+@pytest.mark.parametrize(
+    "entry",
+    [
+        {**ENTRY, "feature": ""},
+        {**ENTRY, "reason": ""},
+        {**ENTRY, "reason": "   "},
+        {**ENTRY, "reviewed": "last week"},
+        {**ENTRY, "extra": 1},
+        {"feature": "x", "reason": "y"},
+        "gap_max_28d",
+    ],
+)
+def test_bad_allow_list_entry_rejected(entry):
+    with pytest.raises(ConfigError, match="config:"):
+        settings_from_dict({**REAL, "leakage": {"reviewed_features": [entry]}})
+
+
+@pytest.mark.parametrize(
+    "override",
+    [
+        {"leakage": {"reviewed_features": "gap_max_28d"}},
+        {"leakage": {"suspicious_auc": 0.4}},
+        {"leakage": {"suspicious_auc": 1.2}},
+        {"leakage": {"bogus": 1}},
+        {"leakage": {"shuffles": 49}},
+        {"bootstrap": {"resamples": 0}},
+        {"windows": {"feature_days": [7, 14]}},
+        {"windows": {"feature_days": [28]}},
+    ],
+)
+def test_feature_002_impossible_values_rejected(override):
+    with pytest.raises(ConfigError, match="config:"):
+        settings_from_dict({**REAL, **override})

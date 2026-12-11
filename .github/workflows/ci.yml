@@ -22,6 +22,8 @@ jobs:
         run: pytest --cov=churn --cov-report=term-missing --cov-fail-under=85
       - name: Smoke run on the simulated fixture
         run: churn ingest --config tests/ci_config.yaml
+      - name: Feature build on the simulated fixture
+        run: churn build --config tests/ci_config.yaml
       - name: No raw data or large files tracked
         run: python scripts/check_tracked_files.py
       - name: Upload reports

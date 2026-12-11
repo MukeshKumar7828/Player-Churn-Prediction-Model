@@ -17,6 +17,23 @@ from typing import Any
 import duckdb
 
 from .config import EVENTS_TABLE, Settings
+from .windows import cutoff_schedule, store_cutoffs
+
+__all__ = [
+    "CHECK_NAMES",
+    "CutoffCount",
+    "GateResult",
+    "LicenceResult",
+    "build_checks",
+    "check_licence",
+    "compute_cutoff_counts",
+    "count_active_and_churned",
+    "cutoff_schedule",
+    "evaluate_gate",
+    "failure_lines",
+    "format_gate",
+    "write_gate_report",
+]
 
 CHECK_NAMES = (
     "active_players_per_cutoff",
@@ -46,23 +63,6 @@ class LicenceResult:
 class GateResult:
     report: dict[str, Any]
     passed: bool
-
-
-def cutoff_schedule(
-    data_start: date, data_end: date, activity_days: int, horizon_days: int, cadence_days: int
-) -> list[date]:
-    """Weekly cutoffs: first one activity window after the data start, last one with a full horizon.
-
-    data_end is inclusive, so the data ends at the following midnight.
-    """
-    first = data_start + timedelta(days=activity_days)
-    last = data_end + timedelta(days=1) - timedelta(days=horizon_days)
-    cutoffs: list[date] = []
-    t = first
-    while t <= last:
-        cutoffs.append(t)
-        t += timedelta(days=cadence_days)
-    return cutoffs
 
 
 def count_active_and_churned(
@@ -95,16 +95,6 @@ def count_active_and_churned(
 def compute_cutoff_counts(
     con: duckdb.DuckDBPyConnection, data_end: date, settings: Settings
 ) -> list[CutoffCount]:
-    start = con.execute(f"SELECT min(event_time) FROM {EVENTS_TABLE}").fetchone()[0]
-    if start is None:
-        return []
-    cutoffs = cutoff_schedule(
-        start.date(),
-        data_end,
-        settings.windows.activity_days,
-        settings.windows.horizon_days,
-        settings.cutoffs.cadence_days,
-    )
     return [
         CutoffCount(
             t,
@@ -112,7 +102,7 @@ def compute_cutoff_counts(
                 con, t, settings.windows.activity_days, settings.windows.horizon_days
             ),
         )
-        for t in cutoffs
+        for t in store_cutoffs(con, data_end, settings)
     ]
 
 

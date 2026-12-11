@@ -286,6 +286,38 @@ def write_store(events: pd.DataFrame, path: Path) -> duckdb.DuckDBPyConnection:
     return con
 
 
+def open_store(settings: Settings) -> duckdb.DuckDBPyConnection:
+    """Open the events store written by ingest; stop when it is missing or has no events."""
+    path = Path(settings.paths.work_dir) / "events.duckdb"
+    if not path.is_file():
+        raise InputError(f"cannot read {path}: run 'churn ingest' first")
+    try:
+        con = duckdb.connect(str(path))
+    except duckdb.Error as exc:
+        raise InputError(f"cannot read {path}: {exc}") from exc
+    try:
+        rows = con.execute(f"SELECT count(*) FROM {EVENTS_TABLE}").fetchone()[0]
+    except duckdb.CatalogException:
+        rows = 0
+    if not rows:
+        con.close()
+        raise InputError("events table is empty")
+    return con
+
+
+def read_quality(settings: Settings) -> dict[str, Any]:
+    """The quality report written by ingest."""
+    path = Path(settings.paths.reports_dir) / "quality_report.json"
+    try:
+        quality = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise InputError(f"cannot read {path}: {exc}") from exc
+    missing = {"data_origin", "data_end", "optional_fields"} - set(quality)
+    if missing:
+        raise InputError(f"{path} lacks {', '.join(sorted(missing))}: run 'churn ingest' again")
+    return quality
+
+
 def write_quality_report(quality: dict[str, Any], reports_dir: str | Path) -> Path:
     """Write reports/quality_report.json: sorted keys, two-space indent, trailing newline."""
     out_dir = Path(reports_dir)

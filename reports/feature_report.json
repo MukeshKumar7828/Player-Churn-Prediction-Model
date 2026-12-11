@@ -1,0 +1,102 @@
+{
+  "activity_days": 28,
+  "base_rate": 0.300003,
+  "checks": {
+    "non_finite": {
+      "detail": "",
+      "status": "passed"
+    },
+    "suspicious_feature": {
+      "detail": "no validation partition",
+      "status": "skipped"
+    },
+    "unique_key": {
+      "detail": "",
+      "status": "passed"
+    }
+  },
+  "cutoffs": [
+    {
+      "churned": 1539,
+      "cutoff": "2026-01-29",
+      "rows": 7375
+    },
+    {
+      "churned": 2235,
+      "cutoff": "2026-02-05",
+      "rows": 9310
+    },
+    {
+      "churned": 2834,
+      "cutoff": "2026-02-12",
+      "rows": 10961
+    },
+    {
+      "churned": 3320,
+      "cutoff": "2026-02-19",
+      "rows": 12303
+    },
+    {
+      "churned": 3638,
+      "cutoff": "2026-02-26",
+      "rows": 11988
+    },
+    {
+      "churned": 3657,
+      "cutoff": "2026-03-05",
+      "rows": 11231
+    },
+    {
+      "churned": 3492,
+      "cutoff": "2026-03-12",
+      "rows": 10335
+    },
+    {
+      "churned": 3199,
+      "cutoff": "2026-03-19",
+      "rows": 9380
+    },
+    {
+      "churned": 2825,
+      "cutoff": "2026-03-26",
+      "rows": 8438
+    },
+    {
+      "churned": 2557,
+      "cutoff": "2026-04-02",
+      "rows": 7625
+    },
+    {
+      "churned": 2286,
+      "cutoff": "2026-04-09",
+      "rows": 6882
+    },
+    {
+      "churned": 2030,
+      "cutoff": "2026-04-16",
+      "rows": 6211
+    }
+  ],
+  "data_origin": "simulated",
+  "dropped_features": [],
+  "feature_columns": [
+    "days_since_last_event",
+    "days_since_first_event_in_window",
+    "events_7d",
+    "events_14d",
+    "events_28d",
+    "active_days_28d",
+    "trend_7_vs_prev_21",
+    "gap_max_28d",
+    "mean_duration_28d",
+    "weekend_share_28d",
+    "win_rate_28d",
+    "tenure_days",
+    "low_history",
+    "duration_missing",
+    "outcome_missing",
+    "tenure_censored"
+  ],
+  "horizon_days": 14,
+  "rows_total": 112039
+}

@@ -23,6 +23,8 @@ DEFAULTS: dict[str, Any] = {
     "windows": {"activity_days": 28, "horizon_days": 14, "feature_days": [7, 14, 28]},
     "cutoffs": {"cadence_days": 7},
     "seeds": [0, 1, 2, 3, 4],
+    "bootstrap": {"resamples": 1000},
+    "leakage": {"suspicious_auc": 0.95, "shuffles": 50, "reviewed_features": []},
     "gate": {
         "min_active_players": 5000,
         "min_cutoffs": 10,
@@ -102,6 +104,25 @@ class Paths:
 
 
 @dataclass(frozen=True)
+class Bootstrap:
+    resamples: int
+
+
+@dataclass(frozen=True)
+class ReviewedFeature:
+    feature: str
+    reason: str
+    reviewed: date
+
+
+@dataclass(frozen=True)
+class Leakage:
+    suspicious_auc: float
+    shuffles: int
+    reviewed_features: tuple[ReviewedFeature, ...]
+
+
+@dataclass(frozen=True)
 class Settings:
     windows: Windows
     cutoffs: Cutoffs
@@ -111,6 +132,8 @@ class Settings:
     ingest: IngestSettings
     simulator: SimulatorSettings
     paths: Paths
+    bootstrap: Bootstrap
+    leakage: Leakage
 
 
 def _merge(defaults: dict[str, Any], user: dict[str, Any], prefix: str = "") -> dict[str, Any]:
@@ -175,6 +198,27 @@ def _string(value: Any, key: str) -> str:
     return value
 
 
+def _reviewed(value: Any) -> tuple[ReviewedFeature, ...]:
+    key = "leakage.reviewed_features"
+    if not isinstance(value, list):
+        raise ConfigError(f"config: {key} must be a list")
+    entries = []
+    for item in value:
+        if not isinstance(item, dict) or set(item) != {"feature", "reason", "reviewed"}:
+            raise ConfigError(f"config: each {key} entry needs exactly feature, reason, reviewed")
+        reason = item["reason"]
+        entries.append(
+            ReviewedFeature(
+                feature=_string(item["feature"], f"{key}.feature"),
+                reason=_string(
+                    reason.strip() if isinstance(reason, str) else reason, f"{key}.reason"
+                ),
+                reviewed=_date(item["reviewed"], f"{key}.reviewed"),
+            )
+        )
+    return tuple(entries)
+
+
 def settings_from_dict(raw: dict[str, Any]) -> Settings:
     """Validate a raw mapping against the schema and return typed settings."""
     cfg = _merge(DEFAULTS, raw)
@@ -192,6 +236,12 @@ def settings_from_dict(raw: dict[str, Any]) -> Settings:
         horizon_days=_int(w["horizon_days"], "windows.horizon_days"),
         feature_days=tuple(_int(d, "windows.feature_days") for d in feature_days),
     )
+    if windows.activity_days not in windows.feature_days:
+        raise ConfigError("config: windows.feature_days must contain windows.activity_days")
+    if min(windows.feature_days) >= windows.activity_days:
+        raise ConfigError(
+            "config: the smallest windows.feature_days must be below windows.activity_days"
+        )
     cutoffs = Cutoffs(cadence_days=_int(cfg["cutoffs"]["cadence_days"], "cutoffs.cadence_days"))
 
     seeds = cfg["seeds"]
@@ -261,6 +311,16 @@ def settings_from_dict(raw: dict[str, Any]) -> Settings:
     if simulator.target_churn_rate >= 1:
         raise ConfigError("config: simulator.target_churn_rate must be below 1")
 
+    bootstrap = Bootstrap(resamples=_int(cfg["bootstrap"]["resamples"], "bootstrap.resamples"))
+    suspicious = _num(cfg["leakage"]["suspicious_auc"], "leakage.suspicious_auc")
+    if not 0.5 < suspicious <= 1:
+        raise ConfigError("config: leakage.suspicious_auc must be in (0.5, 1]")
+    leakage = Leakage(
+        suspicious_auc=suspicious,
+        shuffles=_int(cfg["leakage"]["shuffles"], "leakage.shuffles", minimum=50),
+        reviewed_features=_reviewed(cfg["leakage"]["reviewed_features"]),
+    )
+
     p = cfg["paths"]
     paths = Paths(**{k: _string(p[k], f"paths.{k}") for k in p})
 
@@ -273,6 +333,8 @@ def settings_from_dict(raw: dict[str, Any]) -> Settings:
         ingest=ingest,
         simulator=simulator,
         paths=paths,
+        bootstrap=bootstrap,
+        leakage=leakage,
     )
 
 

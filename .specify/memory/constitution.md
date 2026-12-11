@@ -2,6 +2,14 @@
 Sync Impact Report
 Version change: (unratified template) → 1.0.0 → 1.0.1 (2026-11-12: Principle I clarified so the
   data gate may count events without building model inputs; PATCH)
+  → 1.0.2 (2026-11-12: shuffled-label check worded as the base rate lying inside the shuffled
+  model's PR-AUC bootstrap interval, matching the PRD; PATCH)
+  → 2.0.0 (2026-11-30: shuffled-label check redefined as the mean validation ROC-AUC over at
+  least 50 shuffles being consistent with 0.5; MAJOR because a leakage criterion is redefined.
+  Reason: measured on correct simulated data, the single-shuffle rule rejected logistic
+  regression in 8 of 10 runs and gradient boosting in 9 of 10. Departs from the PRD success
+  metric "PR-AUC falls to the base rate"; mean PR-AUC stays above the base rate on clean runs.
+  Evidence: specs/002-labels-and-features/research.md R10)
 Modified principles: none (all principle slots newly defined)
 Added sections: Core Principles I–VII, Data, Technology & Constraints, Development Workflow &
   Quality Gates, Governance
@@ -26,7 +34,10 @@ MAY use activity in [t, t + horizon), directly or through whole-table aggregates
 medians and scaling statistics MUST be fit on training rows only. The leakage tests MUST pass
 before any result is published: future-event mutation (features identical), its sensitivity
 check (pre-cutoff mutation changes at least one feature), label isolation, and the shuffled-label
-check (PR-AUC falls inside the bootstrap interval of the base rate). Any single feature with
+check (over at least 50 shuffles of the training labels, drawn from a config seed, the 95%
+t-interval of the mean validation ROC-AUC contains 0.5; the mean PR-AUC and base rate are
+reported beside it; the seed and shuffle count MUST NOT be changed after a result is seen in
+order to pass). Any single feature with
 validation ROC-AUC above 0.95 MUST fail the run until a person reviews and records why it is
 allowed.
 Rationale: a churn project can look excellent because of a bug; leakage control is the
@@ -141,4 +152,4 @@ Compliance: every spec, plan and PR MUST be checked against these principles; an
 be justified in writing. README, model card and resume claims MUST be reviewed against Principle
 III before submission.
 
-**Version**: 1.0.1 | **Ratified**: 2026-11-12 | **Last Amended**: 2026-11-12
+**Version**: 2.0.0 | **Ratified**: 2026-11-12 | **Last Amended**: 2026-11-30
