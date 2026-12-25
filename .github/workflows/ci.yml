@@ -24,6 +24,8 @@ jobs:
         run: churn ingest --config tests/ci_config.yaml
       - name: Feature build on the simulated fixture
         run: churn build --config tests/ci_config.yaml
+      - name: Time-ordered splits on the simulated fixture
+        run: churn split --config tests/ci_config.yaml
       - name: No raw data or large files tracked
         run: python scripts/check_tracked_files.py
       - name: Upload reports

@@ -288,9 +288,17 @@ def test_unknown_config_key_exits_2_before_reading_input(tmp_path, monkeypatch, 
 
 def test_two_runs_are_identical(tmp_path, monkeypatch):
     _run_cli(tmp_path, monkeypatch)
-    first = {p.name: p.read_bytes() for p in (tmp_path / "reports").iterdir()}
+    first = {
+        p.name: p.read_bytes()
+        for p in (tmp_path / "reports").iterdir()
+        if not p.name.startswith("run_")
+    }
     _run_cli(tmp_path, monkeypatch)
-    second = {p.name: p.read_bytes() for p in (tmp_path / "reports").iterdir()}
+    second = {
+        p.name: p.read_bytes()
+        for p in (tmp_path / "reports").iterdir()
+        if not p.name.startswith("run_")
+    }
     assert first == second
     con = duckdb.connect(str(tmp_path / "work" / "events.duckdb"), read_only=True)
     assert con.execute("SELECT count(*) FROM events").fetchone()[0] == 11

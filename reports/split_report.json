@@ -1,0 +1,87 @@
+{
+  "checks": {
+    "both_classes": {
+      "detail": "",
+      "status": "passed"
+    },
+    "gap": {
+      "detail": "",
+      "status": "passed"
+    },
+    "heldout_isolated": {
+      "detail": "",
+      "status": "passed"
+    },
+    "one_split_per_row": {
+      "detail": "",
+      "status": "passed"
+    }
+  },
+  "config": {
+    "gap_days": 14,
+    "heldout_player_share": 0.2,
+    "seed": 0,
+    "test_cutoffs": 2,
+    "val_cutoffs": 2
+  },
+  "data_origin": "simulated",
+  "dropped_cutoffs": [
+    {
+      "cutoff": "2026-03-12",
+      "rows": 10335
+    },
+    {
+      "cutoff": "2026-04-02",
+      "rows": 7625
+    }
+  ],
+  "heldout": {
+    "players": 2648,
+    "rows_dropped": 15888,
+    "share_actual": 0.195598
+  },
+  "rows_in": 112039,
+  "rows_out": 78191,
+  "splits": {
+    "heldout_test": {
+      "churn_rate": 0.332578,
+      "cutoffs": [
+        "2026-04-09",
+        "2026-04-16"
+      ],
+      "players": 1398,
+      "rows": 2649
+    },
+    "test": {
+      "churn_rate": 0.328897,
+      "cutoffs": [
+        "2026-04-09",
+        "2026-04-16"
+      ],
+      "players": 5487,
+      "rows": 10444
+    },
+    "train": {
+      "churn_rate": 0.274647,
+      "cutoffs": [
+        "2026-01-29",
+        "2026-02-05",
+        "2026-02-12",
+        "2026-02-19",
+        "2026-02-26",
+        "2026-03-05"
+      ],
+      "players": 10885,
+      "rows": 50847
+    },
+    "validation": {
+      "churn_rate": 0.338713,
+      "cutoffs": [
+        "2026-03-19",
+        "2026-03-26"
+      ],
+      "players": 7507,
+      "rows": 14251
+    }
+  }
+}

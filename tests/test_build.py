@@ -232,3 +232,70 @@ def test_non_finite_value_stops_the_build(tmp_path, monkeypatch):
     monkeypatch.setattr(features, "compute_features", broken)
     with pytest.raises(InputError, match="feature 'events_7d' has"):
         _tiny(tmp_path)
+
+
+# ---- churn split end to end (feature 003) ------------------------------------------------------
+
+
+def read_splits(config: Path) -> pd.DataFrame:
+    con = open_store(load_config(config))
+    try:
+        return con.execute("SELECT * FROM splits").df()
+    finally:
+        con.close()
+
+
+def test_split_end_to_end(built, capsys):
+    root, config = built
+    assert main(["split", "--config", str(config)]) == 0
+    assert "SIMULATED" in capsys.readouterr().out
+    splits = read_splits(config)
+    assert list(splits.columns) == ["player_hash", "cutoff", "split"]
+    assert not splits.duplicated(["player_hash", "cutoff"]).any()
+    keys = list(zip(splits["cutoff"], splits["player_hash"], strict=True))
+    assert keys == sorted(keys)
+    held = set(splits.loc[splits["split"] == "heldout_test", "player_hash"])
+    early = splits[splits["split"].isin(["train", "validation"])]
+    assert held and not (set(early["player_hash"]) & held)
+    report = json.loads((root / "reports" / "split_report.json").read_text(encoding="utf-8"))
+    assert all(c["status"] == "passed" for c in report["checks"].values())
+    assert abs(report["heldout"]["share_actual"] - 0.2) < 0.05  # 400 players; T023 checks 0.02
+    assert report["splits"]["train"]["cutoffs"][-1] < report["splits"]["validation"]["cutoffs"][0]
+
+
+def test_split_is_deterministic(built):
+    root, config = built
+    report = root / "reports" / "split_report.json"
+    assert main(["split", "--config", str(config)]) == 0
+    first_report, first_table = report.read_bytes(), read_splits(config)
+    assert main(["split", "--config", str(config)]) == 0
+    assert report.read_bytes() == first_report
+    pd.testing.assert_frame_equal(read_splits(config), first_table)
+
+
+def test_run_records_written(built):
+    root, config = built
+    assert main(["split", "--config", str(config)]) == 0
+    for step in ("ingest", "build", "split"):
+        record = json.loads((root / "reports" / f"run_{step}.json").read_text(encoding="utf-8"))
+        assert record["step"] == step
+        assert record["data_origin"] == "simulated"
+        assert record["seeds"] == [0, 1, 2, 3, 4]
+
+
+def test_split_on_stale_features_exits_2(built, capsys):
+    root, config = built
+    assert main(["build", "--config", str(make_config(root, windows={"horizon_days": 7}))]) == 0
+    config = make_config(root)  # same file, back to the default horizon
+    capsys.readouterr()
+    assert main(["split", "--config", str(config)]) == 2
+    assert "run 'churn build' again" in capsys.readouterr().err
+    assert main(["build", "--config", str(config)]) == 0
+
+
+def test_split_before_build_exits_2(tmp_path, capsys):
+    config = make_config(tmp_path)
+    assert main(["ingest", "--config", str(config)]) == 0
+    capsys.readouterr()
+    assert main(["split", "--config", str(config)]) == 2
+    assert "run 'churn build' first" in capsys.readouterr().err

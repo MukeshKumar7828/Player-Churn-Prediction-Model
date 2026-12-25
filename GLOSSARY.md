@@ -110,6 +110,12 @@ These come from `/speckit-analyze`. The letter is the category, and the numbers 
 | DuckDB | The single-file analytics database holding the events and features. |
 | ruff | Python linter and formatter run in CI. |
 | uv | Tool that writes the `uv.lock` file pinning dependency versions. |
+| Split | Train, validation or test: a group of whole cutoffs, in time order. Table `splits` records each row's group. |
+| Gap | Days between the last cutoff of one split and the first of the next; at least 14 and at least the horizon. Cutoffs inside it are dropped. |
+| Held-out players | A fixed 20% of players, chosen by a keyed hash with the first seed, kept out of train and validation. |
+| heldout_test | The held-out players' test-period rows, scored and reported beside the main test result. |
+| Partitions | The imputed train, validation, test and held-out frames every model reads (`load_partitions`). |
+| Run record | `reports/run_<step>.json`: config, data hash, git commit, seeds, versions, run time. |
 | LF / CRLF | Line-ending styles; Git warns about them on Windows. Harmless. |
 
 ## Exit codes

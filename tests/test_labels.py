@@ -50,7 +50,13 @@ def test_no_active_players_gives_empty_frame():
 
 @pytest.mark.parametrize(("horizon", "label"), [(7, 1), (14, 0), (30, 0)])
 def test_horizon_comes_from_config(horizon, label):
-    settings = settings_from_dict({"simulate": True, "windows": {"horizon_days": horizon}})
+    settings = settings_from_dict(
+        {
+            "simulate": True,
+            "windows": {"horizon_days": horizon},
+            "split": {"gap_days": max(14, horizon)},
+        }
+    )
     assert labels_for([("p", day(-1)), ("p", day(10))], settings) == {"p": label}
 
 
@@ -72,7 +78,13 @@ def test_all_rows_sorted_and_unique():
     [(7, date(2026, 4, 23)), (14, date(2026, 4, 16)), (30, date(2026, 3, 26))],
 )
 def test_last_cutoff_follows_horizon(horizon, last):
-    settings = settings_from_dict({"simulate": True, "windows": {"horizon_days": horizon}})
+    settings = settings_from_dict(
+        {
+            "simulate": True,
+            "windows": {"horizon_days": horizon},
+            "split": {"gap_days": max(14, horizon)},
+        }
+    )
     rows = all_label_rows(make_events_con(_span_rows()), settings, date(2026, 4, 30))
     assert rows["cutoff"].max() == last
 

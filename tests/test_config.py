@@ -164,3 +164,44 @@ def test_bad_allow_list_entry_rejected(entry):
 def test_feature_002_impossible_values_rejected(override):
     with pytest.raises(ConfigError, match="config:"):
         settings_from_dict({**REAL, **override})
+
+
+# ---- split settings (feature 003) --------------------------------------------------------------
+
+
+def test_split_defaults():
+    s = settings_from_dict(REAL).split
+    assert (s.gap_days, s.val_cutoffs, s.test_cutoffs) == (14, 2, 2)
+    assert s.heldout_player_share == 0.2
+
+
+@pytest.mark.parametrize(
+    ("override", "message"),
+    [
+        ({"split": {"gap_days": 7}}, "split.gap_days"),
+        ({"split": {"gap_days": 10}, "windows": {"horizon_days": 7}}, "split.gap_days"),
+        ({"split": {"gap_days": 20}, "windows": {"horizon_days": 21}}, "split.gap_days"),
+        ({"split": {"val_cutoffs": 1}}, "split.val_cutoffs"),
+        ({"split": {"test_cutoffs": 1}}, "split.test_cutoffs"),
+        ({"split": {"heldout_player_share": 0}}, r"split.heldout_player_share .*\(0, 0.5\]"),
+        ({"split": {"heldout_player_share": -0.1}}, "split.heldout_player_share"),
+        ({"split": {"heldout_player_share": 0.6}}, "split.heldout_player_share"),
+        ({"split": {"bogus": 1}}, "unknown key 'split.bogus'"),
+    ],
+)
+def test_split_settings_rejected(override, message):
+    with pytest.raises(ConfigError, match=message):
+        settings_from_dict({**REAL, **override})
+
+
+def test_split_upper_bounds_accepted():
+    s = settings_from_dict({**REAL, "split": {"heldout_player_share": 0.5, "gap_days": 21}})
+    assert s.split.heldout_player_share == 0.5
+    wide = settings_from_dict({**REAL, "windows": {"horizon_days": 21}, "split": {"gap_days": 21}})
+    assert wide.split.gap_days == 21
+
+
+@pytest.mark.parametrize("path", ["config.yaml", "tests/ci_config.yaml"])
+def test_shipped_configs_still_load(path):
+    root = Path(__file__).resolve().parent.parent
+    assert load_config(root / path).split.gap_days == 14

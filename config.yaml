@@ -23,6 +23,12 @@ leakage:
   #     reason: written reason why this separation is legitimate
   #     reviewed: 2026-11-30
 
+split:
+  gap_days: 14                 # days between splits; at least 14 and at least the horizon
+  val_cutoffs: 2               # latest cutoffs before the test gap; at least 2
+  test_cutoffs: 2              # latest cutoffs; at least 2
+  heldout_player_share: 0.2    # players kept out of train and validation; in (0, 0.5]
+
 gate:
   min_active_players: 5000     # per cutoff
   min_cutoffs: 10

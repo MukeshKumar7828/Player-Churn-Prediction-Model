@@ -3,6 +3,9 @@ data/*
 !data/README.md
 .ci_out/
 
+# Run records change every run (time, commit); regenerate with any churn command
+reports/run_*.json
+
 # Secrets
 .env
 .env.*

@@ -19,12 +19,16 @@ from .errors import ConfigError
 
 EVENTS_TABLE = "events"
 
+# Constitution Principle IV: splits are separated by at least 14 days, whatever the horizon.
+MIN_GAP_DAYS = 14
+
 DEFAULTS: dict[str, Any] = {
     "windows": {"activity_days": 28, "horizon_days": 14, "feature_days": [7, 14, 28]},
     "cutoffs": {"cadence_days": 7},
     "seeds": [0, 1, 2, 3, 4],
     "bootstrap": {"resamples": 1000},
     "leakage": {"suspicious_auc": 0.95, "shuffles": 50, "reviewed_features": []},
+    "split": {"gap_days": 14, "val_cutoffs": 2, "test_cutoffs": 2, "heldout_player_share": 0.2},
     "gate": {
         "min_active_players": 5000,
         "min_cutoffs": 10,
@@ -123,6 +127,14 @@ class Leakage:
 
 
 @dataclass(frozen=True)
+class Split:
+    gap_days: int
+    val_cutoffs: int
+    test_cutoffs: int
+    heldout_player_share: float
+
+
+@dataclass(frozen=True)
 class Settings:
     windows: Windows
     cutoffs: Cutoffs
@@ -134,6 +146,7 @@ class Settings:
     paths: Paths
     bootstrap: Bootstrap
     leakage: Leakage
+    split: Split
 
 
 def _merge(defaults: dict[str, Any], user: dict[str, Any], prefix: str = "") -> dict[str, Any]:
@@ -321,6 +334,21 @@ def settings_from_dict(raw: dict[str, Any]) -> Settings:
         reviewed_features=_reviewed(cfg["leakage"]["reviewed_features"]),
     )
 
+    sp = cfg["split"]
+    min_gap = max(MIN_GAP_DAYS, windows.horizon_days)
+    share = _num(sp["heldout_player_share"], "split.heldout_player_share")
+    if not 0 < share <= 0.5:
+        raise ConfigError(
+            "config: split.heldout_player_share must be in (0, 0.5]; constitution Principle IV "
+            "requires a held-out group"
+        )
+    split = Split(
+        gap_days=_int(sp["gap_days"], "split.gap_days", minimum=min_gap),
+        val_cutoffs=_int(sp["val_cutoffs"], "split.val_cutoffs", minimum=2),
+        test_cutoffs=_int(sp["test_cutoffs"], "split.test_cutoffs", minimum=2),
+        heldout_player_share=share,
+    )
+
     p = cfg["paths"]
     paths = Paths(**{k: _string(p[k], f"paths.{k}") for k in p})
 
@@ -335,6 +363,7 @@ def settings_from_dict(raw: dict[str, Any]) -> Settings:
         paths=paths,
         bootstrap=bootstrap,
         leakage=leakage,
+        split=split,
     )
 
 

@@ -155,7 +155,15 @@ def test_failed_gate_is_tolerated_for_simulated_data(tmp_path, capsys):
 def test_two_simulated_runs_produce_identical_reports(tmp_path):
     cfg = _write_cfg(tmp_path, min_active_players=50)
     main(["ingest", "--config", str(cfg)])
-    first = {p.name: p.read_bytes() for p in (tmp_path / "reports").iterdir()}
+    first = {
+        p.name: p.read_bytes()
+        for p in (tmp_path / "reports").iterdir()
+        if not p.name.startswith("run_")
+    }
     main(["ingest", "--config", str(cfg)])
-    second = {p.name: p.read_bytes() for p in (tmp_path / "reports").iterdir()}
+    second = {
+        p.name: p.read_bytes()
+        for p in (tmp_path / "reports").iterdir()
+        if not p.name.startswith("run_")
+    }
     assert first == second
