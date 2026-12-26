@@ -1,0 +1,527 @@
+{
+  "data_origin": "simulated",
+  "fingerprint": "fc29d0ddbc1ad3c9cb2b49c52c3b18b426fd1be75890ba3b26fc449cb9f8b4b1",
+  "models": {
+    "boosting": {
+      "0": {
+        "beats_constant": true,
+        "calibration": {
+          "fold_brier": {
+            "isotonic": 0.072398,
+            "sigmoid": 0.075447
+          },
+          "method": "isotonic"
+        },
+        "early_stopping": false,
+        "iterations": 240,
+        "l2_regularization": 0.0,
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "trials": 30,
+        "validation_brier": 0.071545,
+        "validation_pr_auc": 0.931917
+      },
+      "1": {
+        "beats_constant": true,
+        "calibration": {
+          "fold_brier": {
+            "isotonic": 0.072264,
+            "sigmoid": 0.075555
+          },
+          "method": "isotonic"
+        },
+        "early_stopping": false,
+        "iterations": 280,
+        "l2_regularization": 10.0,
+        "learning_rate": 0.03,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "trials": 30,
+        "validation_brier": 0.07151,
+        "validation_pr_auc": 0.931472
+      },
+      "2": {
+        "beats_constant": true,
+        "calibration": {
+          "fold_brier": {
+            "isotonic": 0.072551,
+            "sigmoid": 0.075435
+          },
+          "method": "isotonic"
+        },
+        "early_stopping": false,
+        "iterations": 240,
+        "l2_regularization": 0.0,
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "trials": 30,
+        "validation_brier": 0.071545,
+        "validation_pr_auc": 0.931917
+      },
+      "3": {
+        "beats_constant": true,
+        "calibration": {
+          "fold_brier": {
+            "isotonic": 0.072454,
+            "sigmoid": 0.075452
+          },
+          "method": "isotonic"
+        },
+        "early_stopping": false,
+        "iterations": 240,
+        "l2_regularization": 0.0,
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "trials": 30,
+        "validation_brier": 0.071545,
+        "validation_pr_auc": 0.931917
+      },
+      "4": {
+        "beats_constant": true,
+        "calibration": {
+          "fold_brier": {
+            "isotonic": 0.072468,
+            "sigmoid": 0.075417
+          },
+          "method": "isotonic"
+        },
+        "early_stopping": false,
+        "iterations": 240,
+        "l2_regularization": 0.0,
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "trials": 30,
+        "validation_brier": 0.071545,
+        "validation_pr_auc": 0.931917
+      }
+    },
+    "constant": {
+      "0": {
+        "train_base_rate": 0.274647,
+        "validation_brier": 0.228091,
+        "validation_pr_auc": 0.338713
+      },
+      "1": {
+        "train_base_rate": 0.274647,
+        "validation_brier": 0.228091,
+        "validation_pr_auc": 0.338713
+      },
+      "2": {
+        "train_base_rate": 0.274647,
+        "validation_brier": 0.228091,
+        "validation_pr_auc": 0.338713
+      },
+      "3": {
+        "train_base_rate": 0.274647,
+        "validation_brier": 0.228091,
+        "validation_pr_auc": 0.338713
+      },
+      "4": {
+        "train_base_rate": 0.274647,
+        "validation_brier": 0.228091,
+        "validation_pr_auc": 0.338713
+      }
+    },
+    "logistic": {
+      "0": {
+        "beats_constant": true,
+        "c": 10.0,
+        "calibration": {
+          "fold_brier": {
+            "isotonic": 0.074057,
+            "sigmoid": 0.076845
+          },
+          "method": "isotonic"
+        },
+        "scaler_mean": [
+          4.966950685935803,
+          18.745233157715703,
+          2.1962750998092315,
+          4.218577300529038,
+          7.317068853619682,
+          7.317068853619682,
+          0.06990626407701162,
+          4.457330870607465,
+          1827.8791251942087,
+          0.2744377931283351,
+          0.5006811541771635,
+          23.4085737472949,
+          0.12026274903140795,
+          0.0,
+          0.0,
+          0.008319074871673845
+        ],
+        "validation_brier": 0.073043,
+        "validation_pr_auc": 0.929622
+      },
+      "1": {
+        "beats_constant": true,
+        "c": 10.0,
+        "calibration": {
+          "fold_brier": {
+            "isotonic": 0.074132,
+            "sigmoid": 0.076815
+          },
+          "method": "isotonic"
+        },
+        "scaler_mean": [
+          4.966950685935803,
+          18.745233157715703,
+          2.1962750998092315,
+          4.218577300529038,
+          7.317068853619682,
+          7.317068853619682,
+          0.06990626407701162,
+          4.457330870607465,
+          1827.8791251942087,
+          0.2744377931283351,
+          0.5006811541771635,
+          23.4085737472949,
+          0.12026274903140795,
+          0.0,
+          0.0,
+          0.008319074871673845
+        ],
+        "validation_brier": 0.073043,
+        "validation_pr_auc": 0.929622
+      },
+      "2": {
+        "beats_constant": true,
+        "c": 10.0,
+        "calibration": {
+          "fold_brier": {
+            "isotonic": 0.074173,
+            "sigmoid": 0.076827
+          },
+          "method": "isotonic"
+        },
+        "scaler_mean": [
+          4.966950685935803,
+          18.745233157715703,
+          2.1962750998092315,
+          4.218577300529038,
+          7.317068853619682,
+          7.317068853619682,
+          0.06990626407701162,
+          4.457330870607465,
+          1827.8791251942087,
+          0.2744377931283351,
+          0.5006811541771635,
+          23.4085737472949,
+          0.12026274903140795,
+          0.0,
+          0.0,
+          0.008319074871673845
+        ],
+        "validation_brier": 0.073043,
+        "validation_pr_auc": 0.929622
+      },
+      "3": {
+        "beats_constant": true,
+        "c": 10.0,
+        "calibration": {
+          "fold_brier": {
+            "isotonic": 0.07401,
+            "sigmoid": 0.076838
+          },
+          "method": "isotonic"
+        },
+        "scaler_mean": [
+          4.966950685935803,
+          18.745233157715703,
+          2.1962750998092315,
+          4.218577300529038,
+          7.317068853619682,
+          7.317068853619682,
+          0.06990626407701162,
+          4.457330870607465,
+          1827.8791251942087,
+          0.2744377931283351,
+          0.5006811541771635,
+          23.4085737472949,
+          0.12026274903140795,
+          0.0,
+          0.0,
+          0.008319074871673845
+        ],
+        "validation_brier": 0.073043,
+        "validation_pr_auc": 0.929622
+      },
+      "4": {
+        "beats_constant": true,
+        "c": 10.0,
+        "calibration": {
+          "fold_brier": {
+            "isotonic": 0.074005,
+            "sigmoid": 0.076802
+          },
+          "method": "isotonic"
+        },
+        "scaler_mean": [
+          4.966950685935803,
+          18.745233157715703,
+          2.1962750998092315,
+          4.218577300529038,
+          7.317068853619682,
+          7.317068853619682,
+          0.06990626407701162,
+          4.457330870607465,
+          1827.8791251942087,
+          0.2744377931283351,
+          0.5006811541771635,
+          23.4085737472949,
+          0.12026274903140795,
+          0.0,
+          0.0,
+          0.008319074871673845
+        ],
+        "validation_brier": 0.073043,
+        "validation_pr_auc": 0.929622
+      }
+    },
+    "mlp": {
+      "0": {
+        "beats_constant": true,
+        "best_epoch": 23,
+        "best_validation_pr_auc": 0.9319720115185932,
+        "calibration": {
+          "fold_brier": {
+            "isotonic": 0.072608,
+            "sigmoid": 0.075634
+          },
+          "method": "isotonic"
+        },
+        "epochs_run": 33,
+        "scaler_mean": [
+          4.966950685935803,
+          18.745233157715703,
+          2.1962750998092315,
+          4.218577300529038,
+          7.317068853619682,
+          7.317068853619682,
+          0.06990626407701162,
+          4.457330870607465,
+          1827.8791251942087,
+          0.2744377931283351,
+          0.5006811541771635,
+          23.4085737472949,
+          0.12026274903140795,
+          0.0,
+          0.0,
+          0.008319074871673845
+        ],
+        "validation_brier": 0.071603,
+        "validation_pr_auc": 0.931972
+      },
+      "1": {
+        "beats_constant": true,
+        "best_epoch": 30,
+        "best_validation_pr_auc": 0.9326103395744992,
+        "calibration": {
+          "fold_brier": {
+            "isotonic": 0.07217,
+            "sigmoid": 0.075612
+          },
+          "method": "isotonic"
+        },
+        "epochs_run": 40,
+        "scaler_mean": [
+          4.966950685935803,
+          18.745233157715703,
+          2.1962750998092315,
+          4.218577300529038,
+          7.317068853619682,
+          7.317068853619682,
+          0.06990626407701162,
+          4.457330870607465,
+          1827.8791251942087,
+          0.2744377931283351,
+          0.5006811541771635,
+          23.4085737472949,
+          0.12026274903140795,
+          0.0,
+          0.0,
+          0.008319074871673845
+        ],
+        "validation_brier": 0.071305,
+        "validation_pr_auc": 0.93261
+      },
+      "2": {
+        "beats_constant": true,
+        "best_epoch": 38,
+        "best_validation_pr_auc": 0.9327634259161336,
+        "calibration": {
+          "fold_brier": {
+            "isotonic": 0.072171,
+            "sigmoid": 0.075571
+          },
+          "method": "isotonic"
+        },
+        "epochs_run": 48,
+        "scaler_mean": [
+          4.966950685935803,
+          18.745233157715703,
+          2.1962750998092315,
+          4.218577300529038,
+          7.317068853619682,
+          7.317068853619682,
+          0.06990626407701162,
+          4.457330870607465,
+          1827.8791251942087,
+          0.2744377931283351,
+          0.5006811541771635,
+          23.4085737472949,
+          0.12026274903140795,
+          0.0,
+          0.0,
+          0.008319074871673845
+        ],
+        "validation_brier": 0.071184,
+        "validation_pr_auc": 0.932763
+      },
+      "3": {
+        "beats_constant": true,
+        "best_epoch": 20,
+        "best_validation_pr_auc": 0.9323423731931711,
+        "calibration": {
+          "fold_brier": {
+            "isotonic": 0.072247,
+            "sigmoid": 0.076045
+          },
+          "method": "isotonic"
+        },
+        "epochs_run": 30,
+        "scaler_mean": [
+          4.966950685935803,
+          18.745233157715703,
+          2.1962750998092315,
+          4.218577300529038,
+          7.317068853619682,
+          7.317068853619682,
+          0.06990626407701162,
+          4.457330870607465,
+          1827.8791251942087,
+          0.2744377931283351,
+          0.5006811541771635,
+          23.4085737472949,
+          0.12026274903140795,
+          0.0,
+          0.0,
+          0.008319074871673845
+        ],
+        "validation_brier": 0.071322,
+        "validation_pr_auc": 0.932342
+      },
+      "4": {
+        "beats_constant": true,
+        "best_epoch": 27,
+        "best_validation_pr_auc": 0.9324228119798299,
+        "calibration": {
+          "fold_brier": {
+            "isotonic": 0.072263,
+            "sigmoid": 0.076393
+          },
+          "method": "isotonic"
+        },
+        "epochs_run": 37,
+        "scaler_mean": [
+          4.966950685935803,
+          18.745233157715703,
+          2.1962750998092315,
+          4.218577300529038,
+          7.317068853619682,
+          7.317068853619682,
+          0.06990626407701162,
+          4.457330870607465,
+          1827.8791251942087,
+          0.2744377931283351,
+          0.5006811541771635,
+          23.4085737472949,
+          0.12026274903140795,
+          0.0,
+          0.0,
+          0.008319074871673845
+        ],
+        "validation_brier": 0.07138,
+        "validation_pr_auc": 0.932423
+      }
+    },
+    "rule": {
+      "0": {
+        "beats_constant": true,
+        "best_f1_threshold": 6.059988425925926,
+        "calibration": {
+          "fold_brier": {
+            "isotonic": 0.078828,
+            "sigmoid": 0.079153
+          },
+          "method": "isotonic"
+        },
+        "top_decile_threshold": 20.968391203703703,
+        "validation_brier": 0.077872,
+        "validation_pr_auc": 0.91839
+      },
+      "1": {
+        "beats_constant": true,
+        "best_f1_threshold": 6.059988425925926,
+        "calibration": {
+          "fold_brier": {
+            "isotonic": 0.078844,
+            "sigmoid": 0.079119
+          },
+          "method": "isotonic"
+        },
+        "top_decile_threshold": 20.968391203703703,
+        "validation_brier": 0.077872,
+        "validation_pr_auc": 0.91839
+      },
+      "2": {
+        "beats_constant": true,
+        "best_f1_threshold": 6.059988425925926,
+        "calibration": {
+          "fold_brier": {
+            "isotonic": 0.078915,
+            "sigmoid": 0.079132
+          },
+          "method": "isotonic"
+        },
+        "top_decile_threshold": 20.968391203703703,
+        "validation_brier": 0.077872,
+        "validation_pr_auc": 0.91839
+      },
+      "3": {
+        "beats_constant": true,
+        "best_f1_threshold": 6.059988425925926,
+        "calibration": {
+          "fold_brier": {
+            "isotonic": 0.078821,
+            "sigmoid": 0.079141
+          },
+          "method": "isotonic"
+        },
+        "top_decile_threshold": 20.968391203703703,
+        "validation_brier": 0.077872,
+        "validation_pr_auc": 0.91839
+      },
+      "4": {
+        "beats_constant": true,
+        "best_f1_threshold": 6.059988425925926,
+        "calibration": {
+          "fold_brier": {
+            "isotonic": 0.078784,
+            "sigmoid": 0.079114
+          },
+          "method": "isotonic"
+        },
+        "top_decile_threshold": 20.968391203703703,
+        "validation_brier": 0.077872,
+        "validation_pr_auc": 0.91839
+      }
+    }
+  },
+  "validation_base_rate": 0.338713
+}

@@ -205,3 +205,61 @@ def test_split_upper_bounds_accepted():
 def test_shipped_configs_still_load(path):
     root = Path(__file__).resolve().parent.parent
     assert load_config(root / path).split.gap_days == 14
+
+
+# ---- models and eval blocks (feature 004) -------------------------------------------------------
+
+
+def test_models_and_eval_defaults():
+    s = settings_from_dict(REAL)
+    assert s.models.logistic.c_values == (0.01, 0.1, 1.0, 10.0)
+    b = s.models.boosting
+    assert (b.search_size, b.max_iter, b.iter_step) == (30, 300, 10)
+    assert b.learning_rate == (0.03, 0.05, 0.1)
+    assert b.max_leaf_nodes == (15, 31, 63)
+    assert b.min_samples_leaf == (20, 50, 100)
+    assert b.l2 == (0.0, 1.0, 10.0)
+    m = s.models.mlp
+    assert m.enabled is True
+    assert (m.hidden, m.dropout, m.batch_size) == ((64, 32), 0.2, 512)
+    assert (m.learning_rate, m.weight_decay, m.max_epochs, m.patience) == (0.001, 0.0001, 100, 10)
+    e = s.eval
+    assert e.top_k == (0.1, 0.2)
+    assert (e.calibration_bins, e.calibration_folds) == (10, 5)
+    assert (e.min_segment_rows, e.min_group_players, e.max_skipped_share) == (500, 10, 0.01)
+
+
+@pytest.mark.parametrize(
+    "override",
+    [
+        {"models": {"bogus": 1}},
+        {"models": {"logistic": {"c_values": []}}},
+        {"models": {"logistic": {"c_values": [0]}}},
+        {"models": {"boosting": {"search_size": 0}}},
+        {"models": {"boosting": {"search_size": 82}}},
+        {"models": {"boosting": {"learning_rate": []}}},
+        {"models": {"boosting": {"max_iter": 0}}},
+        {"models": {"boosting": {"iter_step": 0}}},
+        {"models": {"boosting": {"max_iter": 5, "iter_step": 10}}},
+        {"models": {"mlp": {"enabled": "yes"}}},
+        {"models": {"mlp": {"max_epochs": 0}}},
+        {"models": {"mlp": {"patience": 0}}},
+        {"models": {"mlp": {"batch_size": 0}}},
+        {"models": {"mlp": {"dropout": 1.0}}},
+        {"eval": {"top_k": []}},
+        {"eval": {"top_k": [0]}},
+        {"eval": {"calibration_bins": 0}},
+        {"eval": {"calibration_folds": 1}},
+        {"eval": {"max_skipped_share": 1.5}},
+    ],
+)
+def test_impossible_model_and_eval_values_rejected(override):
+    with pytest.raises(ConfigError, match="config:"):
+        settings_from_dict({**REAL, **override})
+
+
+def test_shipped_configs_load():
+    root = Path(__file__).parent
+    assert load_config(root.parent / "config.yaml").models.boosting.search_size == 30
+    ci = load_config(root / "ci_config.yaml")
+    assert ci.seeds == (0, 1) and ci.models.boosting.search_size == 3

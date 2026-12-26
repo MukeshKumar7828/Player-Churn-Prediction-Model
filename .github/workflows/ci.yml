@@ -13,19 +13,19 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install
-        run: pip install -e ".[dev]"
+        run: |
+          pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[dev]"
       - name: Lint
         run: |
           ruff check .
           ruff format --check .
       - name: Tests with coverage
-        run: pytest --cov=churn --cov-report=term-missing --cov-fail-under=85
-      - name: Smoke run on the simulated fixture
-        run: churn ingest --config tests/ci_config.yaml
-      - name: Feature build on the simulated fixture
-        run: churn build --config tests/ci_config.yaml
-      - name: Time-ordered splits on the simulated fixture
-        run: churn split --config tests/ci_config.yaml
+        run: |
+          pytest --cov=churn --cov-report=term-missing --cov-fail-under=85
+          coverage report --include="*/churn/labels.py,*/churn/features.py,*/churn/splits.py,*/churn/evaluate.py" --fail-under=85
+      - name: Whole pipeline on the simulated fixture
+        run: churn all --config tests/ci_config.yaml
       - name: No raw data or large files tracked
         run: python scripts/check_tracked_files.py
       - name: Upload reports

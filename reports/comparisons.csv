@@ -1,0 +1,121 @@
+group,metric,model_a,model_b,difference,ci_low,ci_high,verdict
+test,pr_auc,rule,logistic,-0.013274,-0.015650,-0.010910,b better
+test,roc_auc,rule,logistic,-0.017585,-0.020915,-0.014195,b better
+test,brier,rule,logistic,0.005234,0.004150,0.006358,b better
+test,ece,rule,logistic,0.002394,-0.004434,0.005795,no clear difference
+test,recall_at_10,rule,logistic,0.000000,-0.000275,0.000610,no clear difference
+test,precision_at_10,rule,logistic,0.000000,-0.000911,0.002020,no clear difference
+test,lift_at_10,rule,logistic,0.000000,-0.002743,0.006094,no clear difference
+test,recall_at_20,rule,logistic,0.000584,-0.001935,0.002250,no clear difference
+test,precision_at_20,rule,logistic,0.000960,-0.003063,0.003691,no clear difference
+test,lift_at_20,rule,logistic,0.002920,-0.009667,0.011244,no clear difference
+test,pr_auc,rule,boosting,-0.013226,-0.016592,-0.010060,b better
+test,roc_auc,rule,boosting,-0.017621,-0.021430,-0.013929,b better
+test,brier,rule,boosting,0.005832,0.004359,0.007368,b better
+test,ece,rule,boosting,-0.000929,-0.005770,0.003812,no clear difference
+test,recall_at_10,rule,boosting,-0.000363,-0.000997,0.000620,no clear difference
+test,precision_at_10,rule,boosting,-0.001190,-0.003206,0.002070,no clear difference
+test,lift_at_10,rule,boosting,-0.003630,-0.009952,0.006188,no clear difference
+test,recall_at_20,rule,boosting,-0.000607,-0.003138,0.002322,no clear difference
+test,precision_at_20,rule,boosting,-0.001003,-0.005188,0.003790,no clear difference
+test,lift_at_20,rule,boosting,-0.003036,-0.015683,0.011601,no clear difference
+test,pr_auc,rule,mlp,-0.014846,-0.017466,-0.012276,b better
+test,roc_auc,rule,mlp,-0.018312,-0.021793,-0.014947,b better
+test,brier,rule,mlp,0.006409,0.005090,0.007717,b better
+test,ece,rule,mlp,0.000749,-0.004041,0.003787,no clear difference
+test,recall_at_10,rule,mlp,-0.000308,-0.000798,0.000192,no clear difference
+test,precision_at_10,rule,mlp,-0.001008,-0.002616,0.000609,no clear difference
+test,lift_at_10,rule,mlp,-0.003079,-0.007966,0.001919,no clear difference
+test,recall_at_20,rule,mlp,-0.000087,-0.003161,0.001553,no clear difference
+test,precision_at_20,rule,mlp,-0.000139,-0.005136,0.002485,no clear difference
+test,lift_at_20,rule,mlp,-0.000435,-0.015798,0.007761,no clear difference
+test,pr_auc,logistic,boosting,0.000048,-0.001724,0.002018,no clear difference
+test,roc_auc,logistic,boosting,-0.000036,-0.000991,0.000958,no clear difference
+test,brier,logistic,boosting,0.000598,-0.000294,0.001472,no clear difference
+test,ece,logistic,boosting,-0.003323,-0.007901,0.003422,no clear difference
+test,recall_at_10,logistic,boosting,-0.000363,-0.000999,0.000461,no clear difference
+test,precision_at_10,logistic,boosting,-0.001190,-0.003212,0.001469,no clear difference
+test,lift_at_10,logistic,boosting,-0.003630,-0.009980,0.004602,no clear difference
+test,recall_at_20,logistic,boosting,-0.001191,-0.003318,0.001824,no clear difference
+test,precision_at_20,logistic,boosting,-0.001963,-0.005424,0.003049,no clear difference
+test,lift_at_20,logistic,boosting,-0.005956,-0.016576,0.009116,no clear difference
+test,pr_auc,logistic,mlp,-0.001572,-0.002432,-0.000564,b better
+test,roc_auc,logistic,mlp,-0.000727,-0.001340,-0.000074,b better
+test,brier,logistic,mlp,0.001175,0.000487,0.001883,b better
+test,ece,logistic,mlp,-0.001645,-0.005889,0.004192,no clear difference
+test,recall_at_10,logistic,mlp,-0.000308,-0.000902,0.000065,no clear difference
+test,precision_at_10,logistic,mlp,-0.001008,-0.003006,0.000208,no clear difference
+test,lift_at_10,logistic,mlp,-0.003079,-0.009011,0.000651,no clear difference
+test,recall_at_20,logistic,mlp,-0.000671,-0.003010,0.001192,no clear difference
+test,precision_at_20,logistic,mlp,-0.001099,-0.004941,0.001923,no clear difference
+test,lift_at_20,logistic,mlp,-0.003355,-0.015039,0.005957,no clear difference
+test,pr_auc,boosting,mlp,-0.001620,-0.003651,0.000049,no clear difference
+test,roc_auc,boosting,mlp,-0.000691,-0.001536,0.000171,no clear difference
+test,brier,boosting,mlp,0.000577,-0.000016,0.001169,no clear difference
+test,ece,boosting,mlp,0.001678,-0.002187,0.004293,no clear difference
+test,recall_at_10,boosting,mlp,0.000055,-0.000746,0.000729,no clear difference
+test,precision_at_10,boosting,mlp,0.000182,-0.002414,0.002393,no clear difference
+test,lift_at_10,boosting,mlp,0.000552,-0.007451,0.007291,no clear difference
+test,recall_at_20,boosting,mlp,0.000520,-0.002556,0.002000,no clear difference
+test,precision_at_20,boosting,mlp,0.000863,-0.004111,0.003314,no clear difference
+test,lift_at_20,boosting,mlp,0.002601,-0.012769,0.009997,no clear difference
+heldout_test,pr_auc,rule,logistic,-0.012215,-0.016822,-0.007742,b better
+heldout_test,roc_auc,rule,logistic,-0.015776,-0.021693,-0.009805,b better
+heldout_test,brier,rule,logistic,0.005163,0.003022,0.007092,b better
+heldout_test,ece,rule,logistic,-0.006405,-0.011391,0.007284,no clear difference
+heldout_test,recall_at_10,rule,logistic,0.000000,0.000000,0.001266,no clear difference
+heldout_test,precision_at_10,rule,logistic,0.000000,0.000000,0.003968,no clear difference
+heldout_test,lift_at_10,rule,logistic,0.000000,0.000000,0.012608,no clear difference
+heldout_test,recall_at_20,rule,logistic,-0.001053,-0.005179,0.002500,no clear difference
+heldout_test,precision_at_20,rule,logistic,-0.001786,-0.008248,0.004049,no clear difference
+heldout_test,lift_at_20,rule,logistic,-0.005256,-0.025860,0.012500,no clear difference
+heldout_test,pr_auc,rule,boosting,-0.012481,-0.017910,-0.007114,b better
+heldout_test,roc_auc,rule,boosting,-0.015304,-0.021647,-0.008757,b better
+heldout_test,brier,rule,boosting,0.005311,0.002568,0.007921,b better
+heldout_test,ece,rule,boosting,-0.003708,-0.013321,0.008347,no clear difference
+heldout_test,recall_at_10,rule,boosting,0.001232,0.000000,0.003817,no clear difference
+heldout_test,precision_at_10,rule,boosting,0.003968,0.000000,0.012000,no clear difference
+heldout_test,lift_at_10,rule,boosting,0.012227,0.000000,0.038055,no clear difference
+heldout_test,recall_at_20,rule,boosting,-0.002074,-0.007693,0.002291,no clear difference
+heldout_test,precision_at_20,rule,boosting,-0.003421,-0.011859,0.003797,no clear difference
+heldout_test,lift_at_20,rule,boosting,-0.010343,-0.038404,0.011418,no clear difference
+heldout_test,pr_auc,rule,mlp,-0.012606,-0.017146,-0.008206,b better
+heldout_test,roc_auc,rule,mlp,-0.015384,-0.021001,-0.009518,b better
+heldout_test,brier,rule,mlp,0.005084,0.002748,0.007314,b better
+heldout_test,ece,rule,mlp,-0.002157,-0.011004,0.008190,no clear difference
+heldout_test,recall_at_10,rule,mlp,0.000739,0.000000,0.002304,no clear difference
+heldout_test,precision_at_10,rule,mlp,0.002381,0.000000,0.007258,no clear difference
+heldout_test,lift_at_10,rule,mlp,0.007336,0.000000,0.022932,no clear difference
+heldout_test,recall_at_20,rule,mlp,-0.001442,-0.006729,0.000703,no clear difference
+heldout_test,precision_at_20,rule,mlp,-0.002349,-0.010744,0.001186,no clear difference
+heldout_test,lift_at_20,rule,mlp,-0.007189,-0.033571,0.003502,no clear difference
+heldout_test,pr_auc,logistic,boosting,-0.000266,-0.002290,0.001750,no clear difference
+heldout_test,roc_auc,logistic,boosting,0.000472,-0.001225,0.002004,no clear difference
+heldout_test,brier,logistic,boosting,0.000148,-0.001426,0.001732,no clear difference
+heldout_test,ece,logistic,boosting,0.002697,-0.007364,0.008035,no clear difference
+heldout_test,recall_at_10,logistic,boosting,0.001232,0.000000,0.003798,no clear difference
+heldout_test,precision_at_10,logistic,boosting,0.003968,0.000000,0.012000,no clear difference
+heldout_test,lift_at_10,logistic,boosting,0.012227,0.000000,0.037917,no clear difference
+heldout_test,recall_at_20,logistic,boosting,-0.001021,-0.005703,0.003834,no clear difference
+heldout_test,precision_at_20,logistic,boosting,-0.001635,-0.009265,0.006375,no clear difference
+heldout_test,lift_at_20,logistic,boosting,-0.005087,-0.028471,0.019119,no clear difference
+heldout_test,pr_auc,logistic,mlp,-0.000390,-0.002061,0.001185,no clear difference
+heldout_test,roc_auc,logistic,mlp,0.000392,-0.000858,0.001526,no clear difference
+heldout_test,brier,logistic,mlp,-0.000080,-0.001318,0.001317,no clear difference
+heldout_test,ece,logistic,mlp,0.004248,-0.006794,0.008740,no clear difference
+heldout_test,recall_at_10,logistic,mlp,0.000739,0.000000,0.002239,no clear difference
+heldout_test,precision_at_10,logistic,mlp,0.002381,0.000000,0.007143,no clear difference
+heldout_test,lift_at_10,logistic,mlp,0.007336,0.000000,0.022356,no clear difference
+heldout_test,recall_at_20,logistic,mlp,-0.000389,-0.005156,0.002332,no clear difference
+heldout_test,precision_at_20,logistic,mlp,-0.000563,-0.008358,0.003709,no clear difference
+heldout_test,lift_at_20,logistic,mlp,-0.001933,-0.025762,0.011659,no clear difference
+heldout_test,pr_auc,boosting,mlp,-0.000125,-0.001949,0.001592,no clear difference
+heldout_test,roc_auc,boosting,mlp,-0.000080,-0.001630,0.001436,no clear difference
+heldout_test,brier,boosting,mlp,-0.000228,-0.001265,0.000893,no clear difference
+heldout_test,ece,boosting,mlp,0.001550,-0.005001,0.007088,no clear difference
+heldout_test,recall_at_10,boosting,mlp,-0.000493,-0.002896,0.000000,no clear difference
+heldout_test,precision_at_10,boosting,mlp,-0.001587,-0.009524,0.000000,no clear difference
+heldout_test,lift_at_10,boosting,mlp,-0.004891,-0.028954,0.000000,no clear difference
+heldout_test,recall_at_20,boosting,mlp,0.000632,-0.004229,0.003023,no clear difference
+heldout_test,precision_at_20,boosting,mlp,0.001071,-0.007171,0.005000,no clear difference
+heldout_test,lift_at_20,boosting,mlp,0.003153,-0.021096,0.015093,no clear difference

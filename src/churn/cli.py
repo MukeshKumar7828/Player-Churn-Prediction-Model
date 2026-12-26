@@ -13,8 +13,11 @@ from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
 
+from .checks import run_checks
 from .config import Settings, load_config
+from .docs import write_documents
 from .errors import ConfigError, InputError
+from .evaluate import load_predictions, run_evaluation
 from .features import build_feature_table, write_feature_report, write_features_table
 from .gate import (
     GateResult,
@@ -33,6 +36,7 @@ from .ingest import (
     write_store,
 )
 from .log import log_rows  # noqa: F401  (re-exported for callers)
+from .report import best_model, ranked_list, write_figures
 from .runinfo import write_run_info
 from .splits import (
     SPLIT_NAMES,
@@ -42,6 +46,7 @@ from .splits import (
     write_split_report,
     write_splits_table,
 )
+from .train import run_training
 
 log = logging.getLogger("churn")
 
@@ -59,6 +64,21 @@ def build_parser() -> argparse.ArgumentParser:
     build.add_argument("--config", default="config.yaml", help="path to config.yaml")
     split = sub.add_parser("split", help="assign feature rows to time-ordered splits")
     split.add_argument("--config", default="config.yaml", help="path to config.yaml")
+    check = sub.add_parser("check", help="run the leakage checks on train and validation")
+    check.add_argument("--config", default="config.yaml", help="path to config.yaml")
+    train = sub.add_parser("train", help="train the models and save their predictions")
+    train.add_argument("--config", default="config.yaml", help="path to config.yaml")
+    evaluate = sub.add_parser("evaluate", help="score saved predictions with intervals")
+    evaluate.add_argument("--config", default="config.yaml", help="path to config.yaml")
+    rank = sub.add_parser("rank", help="print the ranked risk list for one cutoff")
+    rank.add_argument("--config", default="config.yaml", help="path to config.yaml")
+    rank.add_argument("--cutoff", required=True, help="cutoff date, YYYY-MM-DD")
+    rank.add_argument("--model", help="default: best validation PR-AUC")
+    rank.add_argument("--limit", type=int, default=20, help="rows to print")
+    docs = sub.add_parser("docs", help="refresh the result tables in the documents")
+    docs.add_argument("--config", default="config.yaml", help="path to config.yaml")
+    everything = sub.add_parser("all", help="ingest, build, split, train and evaluate")
+    everything.add_argument("--config", default="config.yaml", help="path to config.yaml")
     return parser
 
 
@@ -177,7 +197,131 @@ def run_split(settings: Settings) -> int:
     return EXIT_OK
 
 
-COMMANDS = {"ingest": run_ingest, "build": run_build, "split": run_split}
+def _banner(origin: str) -> list[str]:
+    return ["SIMULATED DATA: every result below is simulated."] if origin == "simulated" else []
+
+
+def format_train(report: dict) -> str:
+    """Console summary of training: validation scores only."""
+    lines = _banner(report["data_origin"])
+    lines.append(f"Validation (base rate {report['validation_base_rate']:.3f})")
+    lines.append(f"  {'model':<10}{'seed':>5}{'PR-AUC':>9}{'Brier':>9}")
+    for name, seeds in report["models"].items():
+        for seed, r in seeds.items():
+            flag = "" if r.get("beats_constant", True) else "  DOES NOT BEAT CONSTANT"
+            lines.append(
+                f"  {name:<10}{seed:>5}{r['validation_pr_auc']:>9.3f}"
+                f"{r['validation_brier']:>9.3f}{flag}"
+            )
+    return "\n".join(lines)
+
+
+def format_evaluation(summary: dict) -> str:
+    """Console summary of the headline metric with its interval."""
+    lines = _banner(summary["data_origin"])
+    lines.append(f"  {'group':<14}{'model':<10}{'PR-AUC':>8}  {'95% interval':<16}{'base':>6}")
+    for r in summary["results"]:
+        if r["metric"] != "pr_auc":
+            continue
+        ci = "n/a" if r["ci_low"] is None else f"{r['ci_low']:.3f}..{r['ci_high']:.3f}"
+        lines.append(
+            f"  {r['group']:<14}{r['model']:<10}{r['value']:>8.3f}  {ci:<16}{r['base_rate']:>6.3f}"
+        )
+    lines += [f"WARNING: {w}" for w in summary["warnings"]]
+    return "\n".join(lines)
+
+
+def run_check(settings: Settings) -> int:
+    """Run the leakage checks and write their report; exit 2 when one fails."""
+    con = open_store(settings)
+    try:
+        report = run_checks(con, settings, read_quality(settings))
+    finally:
+        con.close()
+    lines = _banner(report["data_origin"])
+    lines += [f"Check {n}: {c['status']}" for n, c in report["checks"].items()]
+    print("\n".join(lines))
+    return EXIT_OK
+
+
+def run_train(settings: Settings) -> int:
+    """Train every model and save predictions and the train report."""
+    con = open_store(settings)
+    try:
+        report = run_training(con, settings, read_quality(settings))
+    finally:
+        con.close()
+    print(format_train(report))
+    return EXIT_OK
+
+
+def run_evaluate(settings: Settings) -> int:
+    """Score the saved predictions and write the result tables."""
+    con = open_store(settings)
+    try:
+        summary, predictions = run_evaluation(con, settings, read_quality(settings))
+    finally:
+        con.close()
+    write_figures(predictions, summary, settings)
+    print(format_evaluation(summary))
+    return EXIT_OK
+
+
+def run_rank(settings: Settings, cutoff: str, model: str | None, limit: int) -> int:
+    """Print players by risk for one cutoff, with the observed churn rate at the top."""
+    con = open_store(settings)
+    try:
+        quality = read_quality(settings)
+        predictions = load_predictions(con, settings, quality)
+    finally:
+        con.close()
+    name = model or best_model(settings)
+    frame = predictions.get((name, settings.seeds[0]))
+    if frame is None:
+        raise InputError(f"unknown model '{name}'")
+    rows, rates = ranked_list(frame, cutoff, settings.eval.top_k, settings.seeds[0])
+    lines = _banner(quality["data_origin"])
+    lines.append(f"Ranked risk, cutoff {cutoff}, model {name} ({len(rows)} players)")
+    lines.append(f"  {'rank':>4}  {'player':<18}{'probability':>12}")
+    lines += [
+        f"  {i:>4}  {r.player_hash[:16]:<18}{r.probability:>12.3f}"
+        for i, r in enumerate(rows.head(max(limit, 0)).itertuples(), start=1)
+    ]
+    lines += [f"Observed churn in the top {share:.0%}: {rate:.3f}" for share, rate in rates.items()]
+    print("\n".join(lines))
+    return EXIT_OK
+
+
+def run_docs(settings: Settings) -> int:
+    """Rewrite the generated blocks of README.md and MODEL_CARD.md."""
+    for name in write_documents(Path(settings.paths.reports_dir)):
+        print(f"updated {name}")
+    return EXIT_OK
+
+
+PIPELINE = ("ingest", "build", "split", "check", "train", "evaluate")
+
+
+def run_all(settings: Settings, config_path: str) -> int:
+    """Every step in order, each with its run record; stops at the first failure."""
+    for step in PIPELINE:
+        started = time.perf_counter()
+        code = COMMANDS[step](settings)
+        if code != EXIT_OK:
+            return code
+        write_run_info(step, settings, config_path, read_quality(settings), started)
+    return EXIT_OK
+
+
+COMMANDS = {
+    "ingest": run_ingest,
+    "build": run_build,
+    "split": run_split,
+    "check": run_check,
+    "train": run_train,
+    "evaluate": run_evaluate,
+    "docs": run_docs,
+}
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -186,7 +330,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         settings = load_config(args.config)
         started = time.perf_counter()
-        code = COMMANDS[args.command](settings)
+        if args.command == "all":
+            code = run_all(settings, args.config)
+            if code != EXIT_OK:
+                return code
+        elif args.command == "rank":
+            code = run_rank(settings, args.cutoff, args.model, args.limit)
+        else:
+            code = COMMANDS[args.command](settings)
         write_run_info(args.command, settings, args.config, read_quality(settings), started)
         return code
     except (ConfigError, InputError) as exc:

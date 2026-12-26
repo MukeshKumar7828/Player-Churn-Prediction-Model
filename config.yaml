@@ -29,6 +29,35 @@ split:
   test_cutoffs: 2              # latest cutoffs; at least 2
   heldout_player_share: 0.2    # players kept out of train and validation; in (0, 0.5]
 
+models:
+  logistic:
+    c_values: [0.01, 0.1, 1.0, 10.0]
+  boosting:
+    search_size: 30            # settings tried per seed
+    learning_rate: [0.03, 0.05, 0.1]
+    max_leaf_nodes: [15, 31, 63]
+    min_samples_leaf: [20, 50, 100]
+    l2: [0.0, 1.0, 10.0]
+    max_iter: 300
+    iter_step: 10              # validation PR-AUC is read every this many iterations
+  mlp:
+    enabled: true              # false leaves the network out; the report then says so
+    hidden: [64, 32]
+    dropout: 0.2
+    learning_rate: 0.001
+    weight_decay: 0.0001
+    batch_size: 512
+    max_epochs: 100
+    patience: 10
+
+eval:
+  top_k: [0.1, 0.2]            # shares of players for recall, precision and lift
+  calibration_bins: 10
+  calibration_folds: 5         # player-level folds of validation used to pick the method
+  min_segment_rows: 500        # smaller groups are flagged
+  min_group_players: 10        # fewer players: no interval
+  max_skipped_share: 0.01      # more one-class resamples than this: no interval
+
 gate:
   min_active_players: 5000     # per cutoff
   min_cutoffs: 10

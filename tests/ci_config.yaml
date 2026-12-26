@@ -1,6 +1,18 @@
 # Small simulated run used by tests and the CI smoke run. Outputs go to the git-ignored .ci_out/.
 simulate: true
 
+seeds: [0, 1]
+
+bootstrap:
+  resamples: 50
+
+models:
+  boosting:
+    search_size: 3
+    max_iter: 50
+  mlp:
+    max_epochs: 5
+
 gate:
   min_active_players: 50
 

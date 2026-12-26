@@ -280,7 +280,7 @@ def test_run_records_written(built):
         record = json.loads((root / "reports" / f"run_{step}.json").read_text(encoding="utf-8"))
         assert record["step"] == step
         assert record["data_origin"] == "simulated"
-        assert record["seeds"] == [0, 1, 2, 3, 4]
+        assert record["seeds"] == [0, 1]
 
 
 def test_split_on_stale_features_exits_2(built, capsys):

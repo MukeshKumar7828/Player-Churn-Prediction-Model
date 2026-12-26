@@ -35,6 +35,36 @@ DEFAULTS: dict[str, Any] = {
         "churn_rate_range": [0.05, 0.80],
         "max_invalid_event_share": 0.05,
     },
+    "models": {
+        "logistic": {"c_values": [0.01, 0.1, 1.0, 10.0]},
+        "boosting": {
+            "search_size": 30,
+            "learning_rate": [0.03, 0.05, 0.1],
+            "max_leaf_nodes": [15, 31, 63],
+            "min_samples_leaf": [20, 50, 100],
+            "l2": [0.0, 1.0, 10.0],
+            "max_iter": 300,
+            "iter_step": 10,
+        },
+        "mlp": {
+            "enabled": True,
+            "hidden": [64, 32],
+            "dropout": 0.2,
+            "learning_rate": 0.001,
+            "weight_decay": 0.0001,
+            "batch_size": 512,
+            "max_epochs": 100,
+            "patience": 10,
+        },
+    },
+    "eval": {
+        "top_k": [0.1, 0.2],
+        "calibration_bins": 10,
+        "calibration_folds": 5,
+        "min_segment_rows": 500,
+        "min_group_players": 10,
+        "max_skipped_share": 0.01,
+    },
     "simulate": False,
     "ingest": {
         "input_path": None,
@@ -135,6 +165,51 @@ class Split:
 
 
 @dataclass(frozen=True)
+class LogisticSettings:
+    c_values: tuple[float, ...]
+
+
+@dataclass(frozen=True)
+class BoostingSettings:
+    search_size: int
+    learning_rate: tuple[float, ...]
+    max_leaf_nodes: tuple[int, ...]
+    min_samples_leaf: tuple[int, ...]
+    l2: tuple[float, ...]
+    max_iter: int
+    iter_step: int
+
+
+@dataclass(frozen=True)
+class MlpSettings:
+    enabled: bool
+    hidden: tuple[int, ...]
+    dropout: float
+    learning_rate: float
+    weight_decay: float
+    batch_size: int
+    max_epochs: int
+    patience: int
+
+
+@dataclass(frozen=True)
+class Models:
+    logistic: LogisticSettings
+    boosting: BoostingSettings
+    mlp: MlpSettings
+
+
+@dataclass(frozen=True)
+class Eval:
+    top_k: tuple[float, ...]
+    calibration_bins: int
+    calibration_folds: int
+    min_segment_rows: int
+    min_group_players: int
+    max_skipped_share: float
+
+
+@dataclass(frozen=True)
 class Settings:
     windows: Windows
     cutoffs: Cutoffs
@@ -147,6 +222,8 @@ class Settings:
     bootstrap: Bootstrap
     leakage: Leakage
     split: Split
+    models: Models
+    eval: Eval
 
 
 def _merge(defaults: dict[str, Any], user: dict[str, Any], prefix: str = "") -> dict[str, Any]:
@@ -230,6 +307,87 @@ def _reviewed(value: Any) -> tuple[ReviewedFeature, ...]:
             )
         )
     return tuple(entries)
+
+
+def _numbers(value: Any, key: str, minimum: float, strict: bool = False) -> tuple[float, ...]:
+    if not isinstance(value, list) or not value:
+        raise ConfigError(f"config: {key} must be a non-empty list of numbers")
+    out = tuple(_num(v, key) for v in value)
+    if any(v < minimum or (strict and v == minimum) for v in out):
+        bound = ">" if strict else ">="
+        raise ConfigError(f"config: {key} values must be {bound} {minimum}")
+    return out
+
+
+def _ints(value: Any, key: str, minimum: int = 1) -> tuple[int, ...]:
+    if not isinstance(value, list) or not value:
+        raise ConfigError(f"config: {key} must be a non-empty list of integers")
+    return tuple(_int(v, key, minimum) for v in value)
+
+
+def _models(cfg: dict[str, Any]) -> Models:
+    logistic = LogisticSettings(
+        c_values=_numbers(cfg["logistic"]["c_values"], "models.logistic.c_values", 0, True)
+    )
+
+    b, key = cfg["boosting"], "models.boosting"
+    boosting = BoostingSettings(
+        search_size=_int(b["search_size"], f"{key}.search_size"),
+        learning_rate=_numbers(b["learning_rate"], f"{key}.learning_rate", 0, True),
+        max_leaf_nodes=_ints(b["max_leaf_nodes"], f"{key}.max_leaf_nodes", 2),
+        min_samples_leaf=_ints(b["min_samples_leaf"], f"{key}.min_samples_leaf"),
+        l2=_numbers(b["l2"], f"{key}.l2", 0),
+        max_iter=_int(b["max_iter"], f"{key}.max_iter"),
+        iter_step=_int(b["iter_step"], f"{key}.iter_step"),
+    )
+    grid = (
+        len(boosting.learning_rate)
+        * len(boosting.max_leaf_nodes)
+        * len(boosting.min_samples_leaf)
+        * len(boosting.l2)
+    )
+    if boosting.search_size > grid:
+        raise ConfigError(f"config: {key}.search_size is above the {grid} possible settings")
+    if boosting.iter_step > boosting.max_iter:
+        raise ConfigError(f"config: {key}.iter_step must not exceed max_iter")
+
+    m, key = cfg["mlp"], "models.mlp"
+    if not isinstance(m["enabled"], bool):
+        raise ConfigError(f"config: {key}.enabled must be true or false")
+    dropout = _num(m["dropout"], f"{key}.dropout")
+    if not 0 <= dropout < 1:
+        raise ConfigError(f"config: {key}.dropout must be in [0, 1)")
+    rate = _num(m["learning_rate"], f"{key}.learning_rate")
+    decay = _num(m["weight_decay"], f"{key}.weight_decay")
+    if rate <= 0 or decay < 0:
+        raise ConfigError(f"config: {key} learning_rate must be > 0 and weight_decay >= 0")
+    mlp = MlpSettings(
+        enabled=m["enabled"],
+        hidden=_ints(m["hidden"], f"{key}.hidden"),
+        dropout=dropout,
+        learning_rate=rate,
+        weight_decay=decay,
+        batch_size=_int(m["batch_size"], f"{key}.batch_size"),
+        max_epochs=_int(m["max_epochs"], f"{key}.max_epochs"),
+        patience=_int(m["patience"], f"{key}.patience"),
+    )
+    return Models(logistic=logistic, boosting=boosting, mlp=mlp)
+
+
+def _eval(cfg: dict[str, Any]) -> Eval:
+    top_k = _numbers(cfg["top_k"], "eval.top_k", 0, True)
+    if any(v > 1 for v in top_k):
+        raise ConfigError("config: eval.top_k values must be in (0, 1]")
+    return Eval(
+        top_k=top_k,
+        calibration_bins=_int(cfg["calibration_bins"], "eval.calibration_bins"),
+        calibration_folds=_int(cfg["calibration_folds"], "eval.calibration_folds", 2),
+        min_segment_rows=_int(cfg["min_segment_rows"], "eval.min_segment_rows"),
+        min_group_players=_int(cfg["min_group_players"], "eval.min_group_players"),
+        max_skipped_share=_unit_share(
+            cfg["max_skipped_share"], "eval.max_skipped_share", allow_zero=True
+        ),
+    )
 
 
 def settings_from_dict(raw: dict[str, Any]) -> Settings:
@@ -364,6 +522,8 @@ def settings_from_dict(raw: dict[str, Any]) -> Settings:
         bootstrap=bootstrap,
         leakage=leakage,
         split=split,
+        models=_models(cfg["models"]),
+        eval=_eval(cfg["eval"]),
     )
 
 

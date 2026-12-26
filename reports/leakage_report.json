@@ -1,0 +1,16 @@
+{
+  "checks": {
+    "shuffled_labels": {
+      "detail": "mean shuffled-label ROC-AUC 0.5050 over 50 shuffles, 95% interval [0.4935, 0.5165] must contain 0.5; mean PR-AUC 0.3516 (base rate 0.3387)",
+      "status": "passed"
+    },
+    "suspicious_feature": {
+      "detail": "",
+      "feature": "events_14d",
+      "highest_auc": 0.939479,
+      "status": "passed"
+    }
+  },
+  "data_origin": "simulated",
+  "fingerprint": "4b3ab1358ceb71eec143c1c50fab65c099c18695ec9b1d676d19165157db12c7"
+}

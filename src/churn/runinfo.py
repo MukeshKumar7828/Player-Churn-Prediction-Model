@@ -17,7 +17,7 @@ from typing import Any
 
 from .config import Settings
 
-PACKAGES = ("duckdb", "pandas", "numpy", "pyyaml", "scikit-learn", "scipy")
+PACKAGES = ("duckdb", "pandas", "numpy", "pyyaml", "scikit-learn", "scipy", "matplotlib", "torch")
 
 
 def _git_commit() -> str:

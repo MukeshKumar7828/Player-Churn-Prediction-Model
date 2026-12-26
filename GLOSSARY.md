@@ -97,6 +97,15 @@ These come from `/speckit-analyze`. The letter is the category, and the numbers 
 | Bootstrap | Resampling players with replacement to see how much a number would wobble. |
 | MLP | Multi-layer perceptron: the small neural network model. |
 | GRU | A sequence neural network; optional and likely cut. |
+| Constant predictor | Gives every player the training churn rate: the floor every model must beat. |
+| Recency rule | Ranks players by days since their last event. |
+| Brier score | Mean squared gap between predicted probability and outcome; lower is better. |
+| Calibration | Turning model scores into probabilities that match observed churn rates. |
+| ECE | Expected calibration error: average gap between predicted and observed churn over 10 bins. |
+| Recall / precision at 10% | Among the riskiest 10% at each cutoff: share of all churners caught / share who churn. |
+| Lift | Precision at the top divided by the overall churn rate. |
+| Paired comparison | Two models scored on the same resamples; "better" only if the interval of the difference excludes 0. |
+| Seed range | Lowest and highest value across the 5 seeds, shown beside the bootstrap interval. |
 
 ## Tools and engineering terms
 
