@@ -18,4 +18,4 @@ Tests first (constitution Principle VII). Paths are relative to the repository r
 ## Phase 3: Reproducibility (US3)
 - [X] T010 [US3] Write `scripts/compare_reports.py` with tests in `tests/test_docs.py`
 - [X] T011 [US3] Run `ruff`, `pytest --cov`, `scripts/check_tracked_files.py`
-- [ ] T012 [US3] Fresh-clone comparison per quickstart step 4 (needs the code committed by the owner)
+- [X] T012 [US3] Fresh-clone comparison per quickstart step 4 (needs the code committed by the owner)
