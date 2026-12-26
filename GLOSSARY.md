@@ -79,7 +79,7 @@ These come from `/speckit-analyze`. The letter is the category, and the numbers 
 | Mutation test | Change events at or after the cutoff and require identical features. |
 | Sensitivity check | Change events before the cutoff and require at least one feature to move (proves the mutation test can fail). |
 | Label isolation | Changes that should not touch the outcome window must not change any label. |
-| Shuffled-label check | Train on shuffled labels 50 times; the average ROC-AUC must be consistent with 0.5 (chance). |
+| Shuffled-label check | Train on random half-and-half labels, each with its flip, 50 fits in total; the average ROC-AUC must be within 0.005 of 0.5 (chance). |
 | Suspicious-feature check | One feature alone scoring ROC-AUC above 0.95 is treated as likely leakage until a person reviews it. |
 | Allow-list | Config entries (feature, reason, date) recording that a person reviewed a suspicious feature. |
 | Imputation | Filling missing values (here with medians from training rows only). |

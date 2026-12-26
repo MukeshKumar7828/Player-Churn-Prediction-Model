@@ -261,7 +261,12 @@ def test_shuffled_labels_draws_seeded_shuffles_of_a_copy(split):
     first = record(1)
     assert len(first) == 4
     assert len({labels.tobytes() for labels in first}) == 4
-    assert all(sorted(labels) == sorted(original) for labels in first)
+    # balanced labellings, each followed by its flip (research R10)
+    assert original.mean() != 0.5
+    assert all(len(labels) == len(original) for labels in first)
+    assert all(abs(labels.mean() - 0.5) < 0.01 for labels in first)
+    assert np.array_equal(first[1], 1 - first[0])
+    assert np.array_equal(first[3], 1 - first[2])
     assert all(np.array_equal(a, b) for a, b in zip(first, record(1), strict=True))
     assert not np.array_equal(first[0], record(2)[0])
     assert np.array_equal(train["label"].to_numpy(), original)
@@ -276,8 +281,8 @@ def test_shuffled_labels_needs_both_classes_and_two_shuffles(split):
     result = check_shuffled_labels(train, val[val["label"] == 0], constant, seed=0, shuffles=50)
     assert not result.passed
     assert "both classes" in result.detail
-    with pytest.raises(ValueError, match="at least 2"):
-        check_shuffled_labels(train, val, constant, seed=0, shuffles=1)
+    with pytest.raises(ValueError, match="at least 4"):
+        check_shuffled_labels(train, val, constant, seed=0, shuffles=2)
 
 
 # ---- suspicious features -----------------------------------------------------------------------

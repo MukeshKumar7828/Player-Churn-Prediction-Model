@@ -23,6 +23,10 @@ NULLABLE_PREFIXES = ("mean_duration_", "win_rate_")
 SHIFT_DAYS = 30
 
 
+# Offsets from chance smaller than this are numerical noise, not leakage (constitution 3.0.0).
+CHANCE_TOLERANCE = 0.005
+
+
 @dataclass(frozen=True)
 class CheckResult:
     name: str
@@ -215,35 +219,43 @@ def check_shuffled_labels(
     seed: int,
     shuffles: int,
 ) -> CheckResult:
-    """Models trained on shuffled labels must rank validation rows no better than chance on average.
+    """Models trained on random labels must rank validation rows no better than chance on average.
 
     `fit_score(train_rows, train_labels, val_rows)` returns one score per validation row and must
-    learn from `train_labels` (`train_rows` is passed without its label column). It is called once
-    per shuffle, all shuffles drawn from `seed`. Passes when the 95% t-interval of the mean
-    validation ROC-AUC contains 0.5. A single shuffle says little, because a model fitted on noise
-    still ranks rows along some mix of informative features. The mean PR-AUC is reported only.
+    learn from `train_labels` (`train_rows` is passed without its label column). The random labels
+    are half ones and half zeros, and each labelling is followed by its flip, all drawn from `seed`
+    (`shuffles` fits, rounded up to a whole pair). Flipping reverses the ranking of a clean model,
+    so a pair averages 0.5 whatever the real churn rate is, while knowledge of the validation
+    answers lifts both halves. Passes when the 95% t-interval of the pair means comes within
+    `CHANCE_TOLERANCE` of 0.5. The mean PR-AUC is reported only.
     """
-    if shuffles < 2:
-        raise ValueError("shuffled-label check needs at least 2 shuffles")
+    if shuffles < 4:
+        raise ValueError("shuffled-label check needs at least 4 shuffles")
     name = "shuffled_labels"
     labels = val["label"].to_numpy()
     if np.unique(labels).size < 2:
         return CheckResult(name, False, "shuffled-label check needs both classes in validation")
     rng = np.random.default_rng(seed)
     train_rows = train.drop(columns="label")
-    train_labels = train["label"].to_numpy()
-    auc = np.empty(shuffles)
-    precision = np.empty(shuffles)
-    for i in range(shuffles):
-        scores = np.asarray(fit_score(train_rows, rng.permutation(train_labels), val), dtype=float)
-        auc[i] = roc_auc_score(labels, scores)
-        precision[i] = average_precision_score(labels, scores)
-    mean = float(auc.mean())
-    half = float(student_t.ppf(0.975, shuffles - 1) * auc.std(ddof=1) / np.sqrt(shuffles))
+    balanced = np.arange(len(train)) % 2
+    pairs = (shuffles + 1) // 2
+    auc = np.empty((pairs, 2))
+    precision = np.empty((pairs, 2))
+    for i in range(pairs):
+        drawn = rng.permutation(balanced)
+        for j, random_labels in enumerate((drawn, 1 - drawn)):
+            scores = np.asarray(fit_score(train_rows, random_labels, val), dtype=float)
+            auc[i, j] = roc_auc_score(labels, scores)
+            precision[i, j] = average_precision_score(labels, scores)
+    means = auc.mean(axis=1)
+    mean = float(means.mean())
+    half = float(student_t.ppf(0.975, pairs - 1) * means.std(ddof=1) / np.sqrt(pairs))
     low, high = mean - half, mean + half
     detail = (
-        f"mean shuffled-label ROC-AUC {mean:.4f} over {shuffles} shuffles, 95% interval "
-        f"[{low:.4f}, {high:.4f}] must contain 0.5; mean PR-AUC {precision.mean():.4f} "
+        f"mean shuffled-label ROC-AUC {mean:.4f} over {2 * pairs} shuffles, 95% interval "
+        f"[{low:.4f}, {high:.4f}] must come within {CHANCE_TOLERANCE} of "
+        f"0.5; mean PR-AUC {precision.mean():.4f} "
         f"(base rate {labels.mean():.4f})"
     )
-    return CheckResult(name, bool(low <= 0.5 <= high), detail)
+    passed = low - CHANCE_TOLERANCE <= 0.5 <= high + CHANCE_TOLERANCE
+    return CheckResult(name, bool(passed), detail)

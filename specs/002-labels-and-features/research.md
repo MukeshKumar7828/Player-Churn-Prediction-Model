@@ -100,6 +100,16 @@ below record the choices the spec left to design.
 
 ## R10. Shuffled-label check
 
+- **Amendment** (2026-12-25): the random labels are now half ones and half zeros, not permutations
+  of the real labels. Found on a real dataset (Lichess, churn rate 0.59), where the check failed
+  below chance (0.490) before any model was scored. Mean ROC-AUC followed the label rate: 0.494 at
+  0.593, 0.502 at 0.500, 0.512 at 0.407. With balanced labels, flipping every label is equally
+  likely and reverses the ranking, so the expected value is 0.5.
+- **Second step, same day**: balancing alone left chance failures (2 of 20 repeats on the fixture).
+  Each labelling is now scored with its flip and the interval is taken over pair means. Because a
+  clean pair averages 0.5 almost exactly, a tolerance of 0.005 absorbs numerical ties. The value
+  was fixed before rerunning any dataset.
+
 - **Decision** (2026-11-30, constitution 2.0.0): `check_shuffled_labels(train, val, fit_score, seed,
   shuffles)` refits on `shuffles` (at least 50) permutations of the training labels and passes when
   the 95% t-interval of the mean validation ROC-AUC contains 0.5.

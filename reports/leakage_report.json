@@ -1,7 +1,7 @@
 {
   "checks": {
     "shuffled_labels": {
-      "detail": "mean shuffled-label ROC-AUC 0.5050 over 50 shuffles, 95% interval [0.4935, 0.5165] must contain 0.5; mean PR-AUC 0.3516 (base rate 0.3387)",
+      "detail": "mean shuffled-label ROC-AUC 0.5000 over 50 shuffles, 95% interval [0.5000, 0.5000] must come within 0.005 of 0.5; mean PR-AUC 0.3435 (base rate 0.3387)",
       "status": "passed"
     },
     "suspicious_feature": {

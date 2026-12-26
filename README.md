@@ -139,12 +139,16 @@ here. The other models add a small amount on top of it.
 ## Leakage checks
 
 <!-- results:leakage -->
-- Shuffled labels: **passed**. mean shuffled-label ROC-AUC 0.5050 over 50 shuffles, 95% interval [0.4935, 0.5165] must contain 0.5; mean PR-AUC 0.3516 (base rate 0.3387).
+- Shuffled labels: **passed**. mean shuffled-label ROC-AUC 0.5000 over 50 shuffles, 95% interval [0.5000, 0.5000] must come within 0.005 of 0.5; mean PR-AUC 0.3435 (base rate 0.3387).
 - Single feature: **passed**. The strongest one, `events_14d`, has validation ROC-AUC 0.939.
 <!-- /results -->
 
 - A single feature with validation ROC-AUC above `0.95` stops the run until a person reviews it.
 - Automated tests change events after the cutoff and require every feature to stay identical.
+- The shuffled-label rule was changed after it failed on a real dataset: random labels are now half
+  ones and half zeros, each scored with its flip, within `0.005` of chance. The old rule's score
+  followed the churn rate. The reason is recorded in the
+  [research note](specs/002-labels-and-features/research.md).
 
 ## Limits
 
